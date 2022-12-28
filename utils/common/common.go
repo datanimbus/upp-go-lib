@@ -30,6 +30,15 @@ func GetIntEnv(envVariableName string, defaultValue string) int {
 	}
 }
 
+func GetBoolEnv(envVariableName string, defaultValue bool) bool {
+	if val, err := strconv.ParseBool(os.Getenv(envVariableName)); err != nil {
+		log.Error(" Error while reading env Error: ", err)
+		return defaultValue
+	} else {
+		return val
+	}
+}
+
 func GetHostname() string {
 	return Getenv("HOSTNAME", "")
 }

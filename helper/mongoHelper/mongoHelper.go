@@ -75,13 +75,23 @@ func UseMongoDb() *MongoClient {
 	return &MongoClient{database: globalMongoClient.Database(common.GetMongoDBName())}
 }
 
-func (m *MongoClient) Insert(collectionName string, data interface{}) (string, error) {
+func (m *MongoClient) Insert(jobId string, collectionName string, data interface{}) (string, error) {
 	c := m.database.Collection(collectionName)
 	if result, err := c.InsertOne(ctx.TODO(), data); err != nil {
 		log.Error("Insertion Error : ", err)
 		return "", err
 	} else {
 		return result.InsertedID.(string), nil
+	}
+}
+
+func (m *MongoClient) InsertMany(jobId string, collectionName string, data []interface{}) ([]interface{}, error) {
+	c := m.database.Collection(collectionName)
+	if result, err := c.InsertMany(ctx.TODO(), data); err != nil {
+		log.Error("Insertion Error : ", err)
+		return nil, err
+	} else {
+		return result.InsertedIDs, nil
 	}
 }
 
@@ -101,6 +111,16 @@ func (m *MongoClient) Update(jobID string, collectionName string, updateCriteria
 		return 0, err
 	} else {
 		return result.ModifiedCount, nil
+	}
+}
+
+func (m *MongoClient) Remove(jobID string, collectionName string, updateCriteria bson.M, opt *options.DeleteOptions) (int64, error) {
+	c := m.database.Collection(collectionName)
+	if result, err := c.DeleteMany(ctx.TODO(), updateCriteria, opt); err != nil {
+		log.Error("Remove Error : ", err)
+		return 0, err
+	} else {
+		return result.DeletedCount, nil
 	}
 }
 

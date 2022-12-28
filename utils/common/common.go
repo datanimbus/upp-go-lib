@@ -13,7 +13,7 @@ import (
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
-func getenv(envVariableName string, defaultValue string) string {
+func Getenv(envVariableName string, defaultValue string) string {
 	if value := os.Getenv(envVariableName); value == "" {
 		return defaultValue
 	} else {
@@ -21,8 +21,8 @@ func getenv(envVariableName string, defaultValue string) string {
 	}
 }
 
-func getIntEnv(envVariableName string, defaultValue string) int {
-	if val, err := strconv.Atoi(getenv(envVariableName, defaultValue)); err != nil {
+func GetIntEnv(envVariableName string, defaultValue string) int {
+	if val, err := strconv.Atoi(Getenv(envVariableName, defaultValue)); err != nil {
 		log.Error(" Error while reading env Error: ", err)
 		return 0
 	} else {
@@ -31,15 +31,11 @@ func getIntEnv(envVariableName string, defaultValue string) int {
 }
 
 func GetHostname() string {
-	return getenv("HOSTNAME", "")
-}
-
-func GetPort() string {
-	return getenv("PORT", "11028")
+	return Getenv("HOSTNAME", "")
 }
 
 func GetHTTP_TIMEOUT() int64 {
-	value := getenv("HTTP_TIMEOUT", "5")
+	value := Getenv("HTTP_TIMEOUT", "5")
 	if val, err := strconv.Atoi(value); err == nil {
 		return int64(val)
 	}
@@ -47,19 +43,19 @@ func GetHTTP_TIMEOUT() int64 {
 }
 
 func GetLogLevel() string {
-	return getenv("LOG_LEVEL", "INFO")
+	return Getenv("LOG_LEVEL", "INFO")
 }
 
 func GetMongoConnectionString() string {
-	return getenv("MONGO_URL", "mongodb://localhost:27017")
+	return Getenv("MONGO_URL", "mongodb://localhost:27017")
 }
 
 func GetMongoDBName() string {
-	return getenv("MONGO_DB_NAME", "xcro6-db")
+	return Getenv("MONGO_DB_NAME", "xcro6-db")
 }
 
 func GetNameSpace() string {
-	return getenv("XCRO_NS", "appveen")
+	return Getenv("XCRO_NS", "appveen")
 }
 
 func GetUUID() string {

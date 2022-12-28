@@ -60,6 +60,11 @@ func PostAndForget(jobID string, url string, queryParams map[string]string, head
 	return err
 }
 
+func Put(jobID string, url string, queryParams map[string]string, headers map[string]string, body interface{}, response interface{}) error {
+	request := createRequest(jobID, queryParams, headers, body)
+	resp, err := request.Put(url)
+	return processResponse(jobID, url, resp, err, response)
+}
 func Post(jobID string, url string, queryParams map[string]string, headers map[string]string, body interface{}, response interface{}) error {
 	request := createRequest(jobID, queryParams, headers, body)
 	resp, err := request.Post(url)
@@ -92,10 +97,14 @@ func processResponse(jobID string, url string, resp *resty.Response, err error, 
 		log.Info(jobID, " Error while calling http url:"+url+"  Error: ", err)
 		return err
 	}
+
 	rawResp := resp.RawResponse
 	if rawResp.StatusCode != constants.SUCCESS_CODE && rawResp.StatusCode != constants.ACCEPTED_CODE {
 		log.Error(jobID, " Error while calling http url "+url+"  Response code :", rawResp.StatusCode)
 		return errors.New("Error with response code " + fmt.Sprintf("%v", rawResp.StatusCode))
+	}
+	if response == nil {
+		return nil
 	}
 	err = json.Unmarshal(resp.Body(), response)
 	if err != nil {

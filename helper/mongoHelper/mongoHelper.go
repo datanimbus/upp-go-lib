@@ -200,7 +200,7 @@ func (m *MongoClient) Aggregate(jobID string, collectionName string, pipeline mo
 }
 
 func (m *MongoClient) IDGeneratorFromCounterWithPrefix(jobID string, counterId string, prefix string) (string, error) {
-	c := m.database.Collection("counter")
+	c := m.database.Collection("counters")
 	filter := bson.M{"_id": counterId}
 	update := bson.M{"$inc": bson.M{"next": 1}, "$set": bson.M{"expiresAt": "32535129600000"}}
 	opt := options.FindOneAndUpdateOptions{}

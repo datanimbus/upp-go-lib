@@ -3,9 +3,9 @@ package banner
 import (
 	"os"
 
+	log "bitbucket.org/appveen/upp-go-lib/helper/logHelper"
 	"bitbucket.org/appveen/upp-go-lib/utils/common"
 	"github.com/dimiro1/banner"
-	log "github.com/sirupsen/logrus"
 )
 
 func ShowBanner(title string, description string, isEnabled bool, isColorEnabled bool) {
@@ -18,7 +18,7 @@ func ShowBanner(title string, description string, isEnabled bool, isColorEnabled
 }
 
 func showEnv(title string) {
-	log.Info("Component: ", title)
-	log.Infof("LOG_LEVEL :: %s", common.GetLogLevel())
-	log.Infof("MONGO_DB_NAME :: %s", common.GetMongoDBName())
+	log.Info(nil, "Component: ", title)
+	log.Info(nil, "LOG_LEVEL :: ", common.GetLogLevel())
+	log.Info(nil, "MONGO_DB_NAME :: ", common.GetMongoDBName())
 }

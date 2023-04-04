@@ -1,0 +1,152 @@
+package logHelper
+
+import (
+	sysLog "log"
+	"strings"
+	"time"
+
+	"bitbucket.org/appveen/upp-go-lib/helper/mongoHelper"
+	"bitbucket.org/appveen/upp-go-lib/logCollection"
+	"bitbucket.org/appveen/upp-go-lib/utils/common"
+	"bitbucket.org/appveen/upp-go-lib/utils/constants"
+	"go.mongodb.org/mongo-driver/bson"
+	"go.uber.org/zap"
+	"go.uber.org/zap/zapcore"
+)
+
+var (
+	log *zap.Logger
+	// stores aliass for offered fields
+	fieldAliasMap = map[string]string{}
+	//point  default Val
+	dateTimeFormatLayout = common.Getenv("DATE_TIME_FORMAT_GO", "02-Jan-2006 15:04:05.000000")
+	countryCode          = common.Getenv("COUNTRY_CODE", "IN")
+	appName              = common.Getenv("APP_NAME", "UPP")
+	timeZone             = getTimeZone()
+	namespace            = common.GetNameSpace()
+	hostname             = common.GetHostname()
+)
+
+func SetLogger() {
+	if log != nil {
+		return
+	}
+	loadFieldAliases(common.Getenv(constants.CLIENT_LOG_MAP_IDENTIFIER, "SCB"))
+
+	zapConfig := getZapConfig()
+	switch strings.ToUpper(common.GetLogLevel()) {
+	case constants.INFO:
+		zapConfig.Level = zap.NewAtomicLevelAt(zap.InfoLevel)
+	case constants.TRACE, constants.DEBUG:
+		zapConfig.Level = zap.NewAtomicLevelAt(zap.DebugLevel)
+	case constants.WARN:
+		zapConfig.Level = zap.NewAtomicLevelAt(zap.WarnLevel)
+	case constants.ERROR:
+		zapConfig.Level = zap.NewAtomicLevelAt(zap.ErrorLevel)
+	default:
+		zapConfig.Level = zap.NewAtomicLevelAt(zap.InfoLevel)
+	}
+
+	loggingFormat := strings.ToUpper(common.Getenv(constants.LOG_FORMAT, constants.TEXT))
+	switch loggingFormat {
+	case constants.JSON:
+		zapConfig.Encoding = strings.ToLower(constants.JSON)
+	case constants.TEXT:
+		zapConfig.Encoding = constants.CONSOLE
+	default:
+		zapConfig.Encoding = constants.CONSOLE
+	}
+	log = zap.Must(zapConfig.Build(zap.AddCallerSkip(1)))
+	defer log.Sync()
+}
+
+// get default zap config
+func getZapConfig() zap.Config {
+
+	zapConfig := zap.Config{}
+	zapConfig.EncoderConfig.EncodeTime = customeTimeEncoder
+	zapConfig.EncoderConfig.TimeKey = datetimeAlias
+	zapConfig.EncoderConfig.LevelKey = levelAlias
+	zapConfig.EncoderConfig.MessageKey = messageAlias
+	zapConfig.EncoderConfig.EncodeLevel = zapcore.CapitalLevelEncoder
+	zapConfig.EncoderConfig.CallerKey = eventHeaderAlias
+	zapConfig.EncoderConfig.EncodeCaller = zapcore.FullCallerEncoder
+	zapConfig.OutputPaths = []string{"stdout"}
+	zapConfig.ErrorOutputPaths = []string{"stderr"}
+	zapConfig.DisableCaller = false
+	logFieldsMap := map[string]interface{}{
+		hostnameAlias:    hostname,
+		namespaceAlias:   namespace,
+		appNameAlias:     appName,
+		timeZoneAlias:    timeZone,
+		countryCodeAlias: countryCode,
+	}
+
+	zapConfig.InitialFields = logFieldsMap
+	return zapConfig
+}
+
+func customeTimeEncoder(t time.Time, enc zapcore.PrimitiveArrayEncoder) {
+	if dateTimeFormatLayout != "" {
+		enc.AppendString(t.Format(dateTimeFormatLayout))
+	} else {
+		enc.AppendString(t.Format(time.RFC3339))
+	}
+}
+
+func getTimeZone() string {
+	return time.Now().Format("-07:00")
+}
+
+// load mapper field aliase config from db
+func loadFieldAliases(identifier string) {
+	if identifier == "" {
+		return
+	}
+	result, err := mongoHelper.UseMongoDb().QueryOne("logs.mapper", bson.M{"_id": identifier}, nil)
+	if err != nil {
+		if err.Error() == "mongo: no documents in result" {
+			return
+		}
+		sysLog.Println("Error occured while getting data from  log.mapper Error:" + err.Error())
+		return
+	}
+	if result == nil {
+		sysLog.Println("No Log Mapper Config Found For :" + identifier)
+		return
+	}
+	logMapperCollection := logCollection.LogMapper{}
+	err = result.Decode(&logMapperCollection)
+	if err != nil {
+		sysLog.Println("Error while loading mapper config for :" + identifier)
+		return
+	}
+
+	fieldAliasMap[logCollection.RequestIdentifier] = logMapperCollection.Mapping.RequestIdentifier
+	fieldAliasMap[logCollection.TrackingId] = logMapperCollection.Mapping.TrackingId
+	fieldAliasMap[logCollection.EventName] = logMapperCollection.Mapping.EventName
+	fieldAliasMap[logCollection.EventHeader] = logMapperCollection.Mapping.EventHeader
+	fieldAliasMap[logCollection.EventStatus] = logMapperCollection.Mapping.EventStatus
+	fieldAliasMap[logCollection.RequestStatus] = logMapperCollection.Mapping.RequestStatus
+	fieldAliasMap[logCollection.ExceptionCode] = logMapperCollection.Mapping.ExceptionCode
+
+	assignIfPresent(&namespaceAlias, logMapperCollection.Mapping.Namespace)
+	assignIfPresent(&hostnameAlias, logMapperCollection.Mapping.Hostname)
+	assignIfPresent(&datetimeAlias, logMapperCollection.Mapping.Datetime)
+	assignIfPresent(&timeZoneAlias, logMapperCollection.Mapping.TimeZone)
+	assignIfPresent(&appNameAlias, logMapperCollection.Mapping.AppName)
+	assignIfPresent(&messageAlias, logMapperCollection.Mapping.Message)
+	assignIfPresent(&levelAlias, logMapperCollection.Mapping.Level)
+	assignIfPresent(&countryCodeAlias, logMapperCollection.Mapping.CountryCode)
+	assignIfPresent(&eventHeaderAlias, logMapperCollection.Mapping.EventHeader)
+	assignIfPresent(&errorAlias, logMapperCollection.Mapping.Error)
+	assignIfPresent(&messageIdentifierAlias, logMapperCollection.Mapping.MessageIdentifier)
+	assignIfPresent(&processingStatusAlias, logMapperCollection.Mapping.ProcessingStatus)
+
+	sysLog.Println("Log mapper config loaded succesfully for :" + identifier)
+}
+func assignIfPresent(value *string, val string) {
+	if val != "" {
+		*value = val
+	}
+}

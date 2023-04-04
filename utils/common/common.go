@@ -2,13 +2,13 @@ package common
 
 import (
 	"fmt"
+	"log"
 	"os"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/google/uuid"
-	log "github.com/sirupsen/logrus"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
@@ -23,7 +23,7 @@ func Getenv(envVariableName string, defaultValue string) string {
 
 func GetIntEnv(envVariableName string, defaultValue string) int {
 	if val, err := strconv.Atoi(Getenv(envVariableName, defaultValue)); err != nil {
-		log.Error(" Error while reading env Error: ", err)
+		log.Println(" Error while reading env Error: ", err)
 		return 0
 	} else {
 		return val
@@ -32,7 +32,7 @@ func GetIntEnv(envVariableName string, defaultValue string) int {
 
 func GetBoolEnv(envVariableName string, defaultValue bool) bool {
 	if val, err := strconv.ParseBool(os.Getenv(envVariableName)); err != nil {
-		log.Error(" Error while reading env Error: ", err)
+		log.Println(" Error while reading env Error: ", err)
 		return defaultValue
 	} else {
 		return val
@@ -78,7 +78,7 @@ func ObjectIDToString(id primitive.ObjectID) string {
 func StringToObjectID(id string) primitive.ObjectID {
 	objID, err := primitive.ObjectIDFromHex(id)
 	if err != nil {
-		log.Error("StringToObjectID Conversion Error : ", err)
+		log.Println("StringToObjectID Conversion Error : ", err)
 	}
 	return objID
 }

@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"strings"
 
-	"bitbucket.org/appveen/upp-go-lib/logCollection"
-	"bitbucket.org/appveen/upp-go-lib/utils/common"
-	"bitbucket.org/appveen/upp-go-lib/utils/constants"
+	"bitbucket.org/appveen/upp-go-lib/v2/logCollection"
+	"bitbucket.org/appveen/upp-go-lib/v2/utils/common"
+	"bitbucket.org/appveen/upp-go-lib/v2/utils/constants"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 )

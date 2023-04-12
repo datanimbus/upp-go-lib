@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"time"
 
-	log "bitbucket.org/appveen/upp-go-lib/helper/logHelper"
-	"bitbucket.org/appveen/upp-go-lib/utils/common"
-	"bitbucket.org/appveen/upp-go-lib/utils/constants"
+	log "bitbucket.org/appveen/upp-go-lib/v2/helper/logHelper"
+	"bitbucket.org/appveen/upp-go-lib/v2/utils/common"
+	"bitbucket.org/appveen/upp-go-lib/v2/utils/constants"
 	"github.com/go-resty/resty/v2"
 	"go.mongodb.org/mongo-driver/bson"
 )

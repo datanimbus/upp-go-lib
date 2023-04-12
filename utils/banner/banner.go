@@ -3,8 +3,8 @@ package banner
 import (
 	"os"
 
-	log "bitbucket.org/appveen/upp-go-lib/helper/logHelper"
-	"bitbucket.org/appveen/upp-go-lib/utils/common"
+	log "bitbucket.org/appveen/upp-go-lib/v2/helper/logHelper"
+	"bitbucket.org/appveen/upp-go-lib/v2/utils/common"
 	"github.com/dimiro1/banner"
 )
 

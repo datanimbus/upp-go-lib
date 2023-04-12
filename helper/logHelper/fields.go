@@ -1,6 +1,6 @@
 package logHelper
 
-import "bitbucket.org/appveen/upp-go-lib/logCollection"
+import "bitbucket.org/appveen/upp-go-lib/v2/logCollection"
 
 var (
 	namespaceAlias         = logCollection.Namespace

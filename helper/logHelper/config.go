@@ -17,10 +17,9 @@ import (
 var (
 	log *zap.Logger
 	// stores aliass for offered fields
-	fieldAliasMap = map[string]string{}
-	//point  default Val
+	fieldAliasMap        = map[string]string{}
 	dateTimeFormatLayout = common.Getenv("DATE_TIME_FORMAT_GO", "02-Jan-2006 15:04:05.000000")
-	countryCode          = common.Getenv("COUNTRY_CODE", "IN")
+	countryCode          = common.Getenv("COUNTRY_CODE", "")
 	appName              = common.Getenv("APP_NAME", "UPP")
 	timeZone             = getTimeZone()
 	namespace            = common.GetNameSpace()
@@ -31,7 +30,7 @@ func SetLogger() {
 	if log != nil {
 		return
 	}
-	loadFieldAliases(common.Getenv(constants.CLIENT_LOG_MAP_IDENTIFIER, "SCB"))
+	loadFieldAliases(common.Getenv(constants.CLIENT_LOG_MAP_IDENTIFIER, ""))
 
 	zapConfig := getZapConfig()
 	switch strings.ToUpper(common.GetLogLevel()) {

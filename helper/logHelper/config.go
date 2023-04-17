@@ -30,7 +30,7 @@ func SetLogger() {
 	if log != nil {
 		return
 	}
-	loadFieldAliases(common.Getenv(constants.CLIENT_LOG_MAP_IDENTIFIER, ""))
+	loadFieldAliases(common.Getenv(constants.CLIENT_LOG_MAP_IDENTIFIER, "DEFAULT"))
 
 	zapConfig := getZapConfig()
 	switch strings.ToUpper(common.GetLogLevel()) {
@@ -99,7 +99,7 @@ func getTimeZone() string {
 
 // load mapper field aliase config from db
 func loadFieldAliases(identifier string) {
-	if identifier == "" {
+	if identifier == "" || identifier == "DEFAULT" {
 		return
 	}
 	result, err := mongoHelper.UseMongoDb().QueryOne("logs.mapper", bson.M{"_id": identifier}, nil)

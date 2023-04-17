@@ -36,7 +36,7 @@ type kv struct {
 // Offered Fields constants
 const (
 	Datetime          string = "date-time"
-	TimeZone          string = "tz"
+	TimeZone          string = "time-zone"
 	AppName           string = "app-name"
 	RequestIdentifier string = "request-identifier"
 	MessageIdentifier string = "message-identifier"
@@ -53,6 +53,7 @@ const (
 	Level            string = "level"
 	ExceptionCode    string = "exception-code"
 	Error            string = "error"
+
 	//extra
 	Namespace string = "namespace"
 	JobId     string = "job-id"

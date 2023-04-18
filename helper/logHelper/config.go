@@ -18,7 +18,7 @@ var (
 	log *zap.Logger
 	// stores aliass for offered fields
 	fieldAliasMap        = map[string]string{}
-	dateTimeFormatLayout = common.Getenv("DATE_TIME_FORMAT_GO", "02-Jan-2006 15:04:05.000000")
+	dateTimeFormatLayout = common.Getenv("DATE_TIME_FORMAT_GO", "")
 	countryCode          = common.Getenv("COUNTRY_CODE", "")
 	appName              = common.Getenv("APP_NAME", "UPP")
 	timeZone             = getTimeZone()
@@ -120,14 +120,24 @@ func loadFieldAliases(identifier string) {
 		sysLog.Println("Error while loading mapper config for :" + identifier)
 		return
 	}
-
+	fieldAliasMap[logCollection.Datetime] = logMapperCollection.Mapping.Datetime
+	fieldAliasMap[logCollection.TimeZone] = logMapperCollection.Mapping.TimeZone
+	fieldAliasMap[logCollection.AppName] = logMapperCollection.Mapping.AppName
 	fieldAliasMap[logCollection.RequestIdentifier] = logMapperCollection.Mapping.RequestIdentifier
+	fieldAliasMap[logCollection.MessageIdentifier] = logMapperCollection.Mapping.MessageIdentifier
 	fieldAliasMap[logCollection.TrackingId] = logMapperCollection.Mapping.TrackingId
+	fieldAliasMap[logCollection.CountryCode] = logMapperCollection.Mapping.CountryCode
+	fieldAliasMap[logCollection.Hostname] = logMapperCollection.Mapping.Hostname
 	fieldAliasMap[logCollection.EventName] = logMapperCollection.Mapping.EventName
 	fieldAliasMap[logCollection.EventHeader] = logMapperCollection.Mapping.EventHeader
+	fieldAliasMap[logCollection.Message] = logMapperCollection.Mapping.Message
 	fieldAliasMap[logCollection.EventStatus] = logMapperCollection.Mapping.EventStatus
+	fieldAliasMap[logCollection.ProcessingStatus] = logMapperCollection.Mapping.ProcessingStatus
 	fieldAliasMap[logCollection.RequestStatus] = logMapperCollection.Mapping.RequestStatus
+	fieldAliasMap[logCollection.Level] = logMapperCollection.Mapping.Level
 	fieldAliasMap[logCollection.ExceptionCode] = logMapperCollection.Mapping.ExceptionCode
+	fieldAliasMap[logCollection.Error] = logMapperCollection.Mapping.Error
+	fieldAliasMap[logCollection.Namespace] = logMapperCollection.Mapping.Namespace
 
 	assignIfPresent(&namespaceAlias, logMapperCollection.Mapping.Namespace)
 	assignIfPresent(&hostnameAlias, logMapperCollection.Mapping.Hostname)
@@ -141,6 +151,7 @@ func loadFieldAliases(identifier string) {
 	assignIfPresent(&errorAlias, logMapperCollection.Mapping.Error)
 	assignIfPresent(&messageIdentifierAlias, logMapperCollection.Mapping.MessageIdentifier)
 	assignIfPresent(&processingStatusAlias, logMapperCollection.Mapping.ProcessingStatus)
+	assignIfPresent(&requestStatusAlias, logMapperCollection.Mapping.RequestStatus)
 
 	sysLog.Println("Log mapper config loaded succesfully for :" + identifier)
 }

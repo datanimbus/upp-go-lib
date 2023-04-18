@@ -172,6 +172,16 @@ func (i *Inline) Fatal(reqCtx *RequestContext, values ...interface{}) {
 
 func (rc *RequestContext) With(key, val string) *RequestContext {
 	if key == logCollection.RequestStatus {
+		for i := 0; i < len(rc.fields); i++ {
+			if rc.fields[i].Key == processingStatusAlias || rc.fields[i].Key == requestStatusAlias {
+				if i == len(rc.fields)-1 {
+					rc.fields = rc.fields[:i]
+				} else {
+					rc.fields[i] = rc.fields[len(rc.fields)-1]
+					rc.fields = rc.fields[:len(rc.fields)-1]
+				}
+			}
+		}
 		rc.fields = append(rc.fields, zap.String(processingStatusAlias, val))
 	}
 	rc.fields = append(rc.fields, zap.String(Alias(key), val))

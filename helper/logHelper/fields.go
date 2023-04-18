@@ -15,4 +15,5 @@ var (
 	eventHeaderAlias       = logCollection.EventHeader
 	errorAlias             = logCollection.Error
 	processingStatusAlias  = logCollection.ProcessingStatus
+	requestStatusAlias     = logCollection.RequestStatus
 )

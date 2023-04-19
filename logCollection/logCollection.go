@@ -17,7 +17,7 @@ type Mapping struct {
 	CountryCode       string `json:"country-code,omitempty" bson:"country-code"`
 	Hostname          string `json:"hostname,omitempty" bson:"hostname"`
 	EventName         string `json:"event-name,omitempty" bson:"event-name"`
-	EventHeader       string `json:"event-header,omitempty" bson:"eventHeader"`
+	EventHeader       string `json:"event-header,omitempty" bson:"event-header"`
 	Message           string `json:"message,omitempty" bson:"message"`
 	EventStatus       string `json:"event-status,omitempty" bson:"event-status"`
 	ProcessingStatus  string `json:"processing-status,omitempty" bson:"processing-status"`

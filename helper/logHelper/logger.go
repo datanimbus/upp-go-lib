@@ -189,7 +189,7 @@ func (rc *RequestContext) With(key, val string) *RequestContext {
 		if key == logCollection.RequestStatus && !reqStatusFound {
 			rc.fields = append(rc.fields, zap.String(processingStatusAlias, val))
 			rc.fields = append(rc.fields, zap.String(requestStatusAlias, val))
-		} else if !eventNameOrStatusFound {
+		} else if (key == logCollection.EventStatus || key == logCollection.EventName) && !eventNameOrStatusFound {
 			rc.fields = append(rc.fields, zap.String(Alias(key), val))
 		}
 	} else {

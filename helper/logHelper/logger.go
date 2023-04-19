@@ -171,20 +171,30 @@ func (i *Inline) Fatal(reqCtx *RequestContext, values ...interface{}) {
 // }
 
 func (rc *RequestContext) With(key, val string) *RequestContext {
-	if key == logCollection.RequestStatus {
+	if key == logCollection.RequestStatus || key == logCollection.EventStatus || key == logCollection.EventName {
+		reqStatusFound := false
+		eventNameOrStatusFound := false
 		for i := 0; i < len(rc.fields); i++ {
-			if rc.fields[i].Key == processingStatusAlias || rc.fields[i].Key == requestStatusAlias {
-				if i == len(rc.fields)-1 {
-					rc.fields = rc.fields[:i]
-				} else {
-					rc.fields[i] = rc.fields[len(rc.fields)-1]
-					rc.fields = rc.fields[:len(rc.fields)-1]
-				}
+			if key == logCollection.RequestStatus &&
+				(rc.fields[i].Key == processingStatusAlias || rc.fields[i].Key == requestStatusAlias) {
+				reqStatusFound = true
+				rc.fields[i].String = val
+			}
+			if (key == logCollection.EventStatus && rc.fields[i].Key == eventStatusAlias) ||
+				(key == logCollection.EventName && rc.fields[i].Key == eventNameAlias) {
+				eventNameOrStatusFound = true
+				rc.fields[i].String = val
 			}
 		}
-		rc.fields = append(rc.fields, zap.String(processingStatusAlias, val))
+		if key == logCollection.RequestStatus && !reqStatusFound {
+			rc.fields = append(rc.fields, zap.String(processingStatusAlias, val))
+			rc.fields = append(rc.fields, zap.String(requestStatusAlias, val))
+		} else if !eventNameOrStatusFound {
+			rc.fields = append(rc.fields, zap.String(Alias(key), val))
+		}
+	} else {
+		rc.fields = append(rc.fields, zap.String(Alias(key), val))
 	}
-	rc.fields = append(rc.fields, zap.String(Alias(key), val))
 	return rc
 }
 

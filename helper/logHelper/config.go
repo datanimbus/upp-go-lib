@@ -152,6 +152,8 @@ func loadFieldAliases(identifier string) {
 	assignIfPresent(&messageIdentifierAlias, logMapperCollection.Mapping.MessageIdentifier)
 	assignIfPresent(&processingStatusAlias, logMapperCollection.Mapping.ProcessingStatus)
 	assignIfPresent(&requestStatusAlias, logMapperCollection.Mapping.RequestStatus)
+	assignIfPresent(&eventStatusAlias, logMapperCollection.Mapping.EventStatus)
+	assignIfPresent(&eventNameAlias, logMapperCollection.Mapping.EventName)
 
 	sysLog.Println("Log mapper config loaded succesfully for :" + identifier)
 }

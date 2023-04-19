@@ -17,7 +17,7 @@ type Mapping struct {
 	CountryCode       string `json:"country-code,omitempty" bson:"country-code"`
 	Hostname          string `json:"hostname,omitempty" bson:"hostname"`
 	EventName         string `json:"event-name,omitempty" bson:"event-name"`
-	EventHeader       string `json:"eventHeader,omitempty" bson:"eventHeader"`
+	EventHeader       string `json:"event-header,omitempty" bson:"eventHeader"`
 	Message           string `json:"message,omitempty" bson:"message"`
 	EventStatus       string `json:"event-status,omitempty" bson:"event-status"`
 	ProcessingStatus  string `json:"processing-status,omitempty" bson:"processing-status"`
@@ -44,8 +44,8 @@ const (
 	CountryCode       string = "country-code"
 	Hostname          string = "hostname"
 	EventName         string = "event-name"
-	EventHeader       string = "eventHeader"
-	Message           string = "message "
+	EventHeader       string = "event-header"
+	Message           string = "message"
 	EventStatus       string = "event-status"
 
 	RequestStatus    string = "request-status"
@@ -53,7 +53,6 @@ const (
 	Level            string = "level"
 	ExceptionCode    string = "exception-code"
 	Error            string = "error"
-
 	//extra
 	Namespace string = "namespace"
 	JobId     string = "job-id"

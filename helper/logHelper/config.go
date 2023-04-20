@@ -102,6 +102,7 @@ func loadFieldAliases(identifier string) {
 	if identifier == "" || identifier == "DEFAULT" {
 		return
 	}
+	sysLog.Println("Fetching log config :" + identifier)
 	result, err := mongoHelper.UseMongoDb().QueryOne("logs.mapper", bson.M{"_id": identifier}, nil)
 	if err != nil {
 		if err.Error() == "mongo: no documents in result" {

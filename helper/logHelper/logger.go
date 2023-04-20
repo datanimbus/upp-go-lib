@@ -171,7 +171,7 @@ func (i *Inline) Fatal(reqCtx *RequestContext, values ...interface{}) {
 // }
 
 func (rc *RequestContext) With(key, val string) *RequestContext {
-	if key == logCollection.RequestStatus || key == logCollection.EventStatus || key == logCollection.EventName {
+	if key == logCollection.RequestStatus || key == logCollection.EventStatus || key == logCollection.EventName || key == logCollection.JobId {
 		reqStatusFound := false
 		eventNameOrStatusFound := false
 		for i := 0; i < len(rc.fields); i++ {
@@ -181,7 +181,8 @@ func (rc *RequestContext) With(key, val string) *RequestContext {
 				rc.fields[i].String = val
 			}
 			if (key == logCollection.EventStatus && rc.fields[i].Key == eventStatusAlias) ||
-				(key == logCollection.EventName && rc.fields[i].Key == eventNameAlias) {
+				(key == logCollection.EventName && rc.fields[i].Key == eventNameAlias) ||
+				key == logCollection.JobId {
 				eventNameOrStatusFound = true
 				rc.fields[i].String = val
 			}
@@ -189,7 +190,8 @@ func (rc *RequestContext) With(key, val string) *RequestContext {
 		if key == logCollection.RequestStatus && !reqStatusFound {
 			rc.fields = append(rc.fields, zap.String(processingStatusAlias, val))
 			rc.fields = append(rc.fields, zap.String(requestStatusAlias, val))
-		} else if (key == logCollection.EventStatus || key == logCollection.EventName) && !eventNameOrStatusFound {
+		} else if (key == logCollection.EventStatus || key == logCollection.EventName ||
+			key == logCollection.JobId) && !eventNameOrStatusFound {
 			rc.fields = append(rc.fields, zap.String(Alias(key), val))
 		}
 	} else {

@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"strings"
 
-	"bitbucket.org/appveen/upp-go-lib/v2/logCollection"
 	"bitbucket.org/appveen/upp-go-lib/v2/utils/common"
 	"bitbucket.org/appveen/upp-go-lib/v2/utils/constants"
 	"go.uber.org/zap"
@@ -171,34 +170,55 @@ func (i *Inline) Fatal(reqCtx *RequestContext, values ...interface{}) {
 // }
 
 func (rc *RequestContext) With(key, val string) *RequestContext {
-	if key == logCollection.RequestStatus || key == logCollection.EventStatus || key == logCollection.EventName || key == logCollection.JobId {
-		reqStatusFound := false
-		eventNameOrStatusFound := false
-		for i := 0; i < len(rc.fields); i++ {
-			if key == logCollection.RequestStatus &&
-				(rc.fields[i].Key == processingStatusAlias || rc.fields[i].Key == requestStatusAlias) {
-				reqStatusFound = true
-				rc.fields[i].String = val
-			}
-			if (key == logCollection.EventStatus && rc.fields[i].Key == eventStatusAlias) ||
-				(key == logCollection.EventName && rc.fields[i].Key == eventNameAlias) ||
-				key == logCollection.JobId {
-				eventNameOrStatusFound = true
-				rc.fields[i].String = val
-			}
+	found := false
+	keyAlias := Alias(key)
+	for i, field := range rc.fields {
+		if keyAlias == requestStatusAlias && (rc.fields[i].Key == processingStatusAlias || rc.fields[i].Key == requestStatusAlias) {
+			rc.fields[i].String = val
+		} else if field.Key == keyAlias {
+			rc.fields[i].String = val
+			found = true
+			break
 		}
-		if key == logCollection.RequestStatus && !reqStatusFound {
-			rc.fields = append(rc.fields, zap.String(processingStatusAlias, val))
-			rc.fields = append(rc.fields, zap.String(requestStatusAlias, val))
-		} else if (key == logCollection.EventStatus || key == logCollection.EventName ||
-			key == logCollection.JobId) && !eventNameOrStatusFound {
-			rc.fields = append(rc.fields, zap.String(Alias(key), val))
-		}
-	} else {
-		rc.fields = append(rc.fields, zap.String(Alias(key), val))
+	}
+	if !found && keyAlias == requestStatusAlias {
+		rc.fields = append(rc.fields, zap.String(processingStatusAlias, val))
+		rc.fields = append(rc.fields, zap.String(requestStatusAlias, val))
+	} else if !found {
+		rc.fields = append(rc.fields, zap.String(keyAlias, val))
 	}
 	return rc
 }
+
+// func (rc *RequestContext) With(key, val string) *RequestContext {
+// 	if key == logCollection.RequestStatus || key == logCollection.EventStatus || key == logCollection.EventName || key == logCollection.JobId {
+// 		reqStatusFound := false
+// 		eventNameOrStatusFound := false
+// 		for i := 0; i < len(rc.fields); i++ {
+// 			if key == logCollection.RequestStatus &&
+// 				(rc.fields[i].Key == processingStatusAlias || rc.fields[i].Key == requestStatusAlias) {
+// 				reqStatusFound = true
+// 				rc.fields[i].String = val
+// 			}
+// 			if (key == logCollection.EventStatus && rc.fields[i].Key == eventStatusAlias) ||
+// 				(key == logCollection.EventName && rc.fields[i].Key == eventNameAlias) ||
+// 				key == logCollection.JobId {
+// 				eventNameOrStatusFound = true
+// 				rc.fields[i].String = val
+// 			}
+// 		}
+// 		if key == logCollection.RequestStatus && !reqStatusFound {
+// 			rc.fields = append(rc.fields, zap.String(processingStatusAlias, val))
+// 			rc.fields = append(rc.fields, zap.String(requestStatusAlias, val))
+// 		} else if (key == logCollection.EventStatus || key == logCollection.EventName ||
+// 			key == logCollection.JobId) && !eventNameOrStatusFound {
+// 			rc.fields = append(rc.fields, zap.String(Alias(key), val))
+// 		}
+// 	} else {
+// 		rc.fields = append(rc.fields, zap.String(Alias(key), val))
+// 	}
+// 	return rc
+// }
 
 // get mapped key alias if present
 func Alias(field string) string {

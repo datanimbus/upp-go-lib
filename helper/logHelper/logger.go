@@ -17,21 +17,29 @@ type RequestContext struct {
 
 // ########################################### LOG METHOD WITH CTX##################################
 func (rc *RequestContext) With(key, val string) *RequestContext {
-	found := false
+	isFound := false
 	keyAlias := Alias(key)
+	keys := make(map[string]struct{}, 0)
+	if keyAlias == requestStatusAlias || keyAlias == processingStatusAlias {
+		keys[requestStatusAlias] = struct{}{}
+		keys[processingStatusAlias] = struct{}{}
+	} else {
+		keys[keyAlias] = struct{}{}
+	}
 	for i, field := range rc.fields {
-		if keyAlias == requestStatusAlias && (rc.fields[i].Key == processingStatusAlias || rc.fields[i].Key == requestStatusAlias) {
+		if _, ok := keys[field.Key]; ok {
 			rc.fields[i].String = val
-		} else if field.Key == keyAlias {
-			rc.fields[i].String = val
-			found = true
+			delete(keys, field.Key)
+			isFound = true
+		}
+		if len(keys) == 0 {
 			break
 		}
 	}
-	if !found && keyAlias == requestStatusAlias {
+	if !isFound && (keyAlias == requestStatusAlias || keyAlias == processingStatusAlias) {
 		rc.fields = append(rc.fields, zap.String(processingStatusAlias, val))
 		rc.fields = append(rc.fields, zap.String(requestStatusAlias, val))
-	} else if !found {
+	} else if !isFound {
 		rc.fields = append(rc.fields, zap.String(keyAlias, val))
 	}
 	return rc

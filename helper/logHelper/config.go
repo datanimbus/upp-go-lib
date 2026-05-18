@@ -57,6 +57,7 @@ func SetLogger() {
 	}
 	log = zap.Must(zapConfig.Build(zap.AddCallerSkip(1)))
 	defer log.Sync()
+	loadPIIConfig()
 }
 
 // get default zap config

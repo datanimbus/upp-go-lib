@@ -47,18 +47,21 @@ func (rc *RequestContext) With(key, val string) *RequestContext {
 
 func Info(reqCtx *RequestContext, values ...interface{}) {
 	msg, fields := getZapFieldsWithMsg(reqCtx, values...)
+	msg, fields = maskLogPayload(msg, fields)
 	fields = append(fields, zap.String(messageIdentifierAlias, common.GetUUID()))
 	log.Info(msg, fields...)
 }
 
 func Debug(reqCtx *RequestContext, values ...interface{}) {
 	msg, fields := getZapFieldsWithMsg(reqCtx, values...)
+	msg, fields = maskLogPayload(msg, fields)
 	fields = append(fields, zap.String(messageIdentifierAlias, common.GetUUID()))
 	log.Debug(msg, fields...)
 }
 
 func Error(reqCtx *RequestContext, values ...interface{}) {
 	msg, fields := getZapFieldsWithMsg(reqCtx, values...)
+	msg, fields = maskLogPayload(msg, fields)
 	fields = append(fields, zap.String(messageIdentifierAlias, common.GetUUID()))
 	log.Error(msg, fields...)
 }
@@ -66,6 +69,7 @@ func Error(reqCtx *RequestContext, values ...interface{}) {
 func Trace(reqCtx *RequestContext, values ...interface{}) {
 	if strings.ToUpper(common.GetLogLevel()) == constants.TRACE && zap.L().Level() == -1 {
 		msg, fields := getZapFieldsWithMsg(reqCtx, values...)
+		msg, fields = maskLogPayload(msg, fields)
 		fields = append(fields, zap.String(messageIdentifierAlias, common.GetUUID()))
 		log.Debug(msg, fields...)
 	}
@@ -73,12 +77,14 @@ func Trace(reqCtx *RequestContext, values ...interface{}) {
 
 func Warn(reqCtx *RequestContext, values ...interface{}) {
 	msg, fields := getZapFieldsWithMsg(reqCtx, values...)
+	msg, fields = maskLogPayload(msg, fields)
 	fields = append(fields, zap.String(messageIdentifierAlias, common.GetUUID()))
 	log.Warn(msg, fields...)
 }
 
 func Fatal(reqCtx *RequestContext, values ...interface{}) {
 	msg, fields := getZapFieldsWithMsg(reqCtx, values...)
+	msg, fields = maskLogPayload(msg, fields)
 	fields = append(fields, zap.String(messageIdentifierAlias, common.GetUUID()))
 	log.Fatal(msg, fields...)
 }
@@ -100,6 +106,7 @@ func With(key string, val string) *Inline {
 func (i *Inline) Info(reqCtx *RequestContext, values ...interface{}) {
 	msg, fields := getZapFieldsWithMsg(reqCtx, values...)
 	fields = append(fields, i.fields...)
+	msg, fields = maskLogPayload(msg, fields)
 	fields = append(fields, zap.String(messageIdentifierAlias, common.GetUUID()))
 	log.Info(msg, fields...)
 }
@@ -107,6 +114,7 @@ func (i *Inline) Info(reqCtx *RequestContext, values ...interface{}) {
 func (i *Inline) Debug(reqCtx *RequestContext, values ...interface{}) {
 	msg, fields := getZapFieldsWithMsg(reqCtx, values...)
 	fields = append(fields, i.fields...)
+	msg, fields = maskLogPayload(msg, fields)
 	fields = append(fields, zap.String(messageIdentifierAlias, common.GetUUID()))
 	log.Debug(msg, fields...)
 }
@@ -114,6 +122,7 @@ func (i *Inline) Debug(reqCtx *RequestContext, values ...interface{}) {
 func (i *Inline) Error(reqCtx *RequestContext, values ...interface{}) {
 	msg, fields := getZapFieldsWithMsg(reqCtx, values...)
 	fields = append(fields, i.fields...)
+	msg, fields = maskLogPayload(msg, fields)
 	fields = append(fields, zap.String(messageIdentifierAlias, common.GetUUID()))
 	log.Error(msg, fields...)
 }
@@ -122,6 +131,7 @@ func (i *Inline) Trace(reqCtx *RequestContext, values ...interface{}) {
 	if strings.ToUpper(common.GetLogLevel()) == constants.TRACE && zap.L().Level() == -1 {
 		msg, fields := getZapFieldsWithMsg(reqCtx, values...)
 		fields = append(fields, i.fields...)
+		msg, fields = maskLogPayload(msg, fields)
 		fields = append(fields, zap.String(messageIdentifierAlias, common.GetUUID()))
 		log.Debug(msg, fields...)
 	}
@@ -130,6 +140,7 @@ func (i *Inline) Trace(reqCtx *RequestContext, values ...interface{}) {
 func (i *Inline) Warn(reqCtx *RequestContext, values ...interface{}) {
 	msg, fields := getZapFieldsWithMsg(reqCtx, values...)
 	fields = append(fields, i.fields...)
+	msg, fields = maskLogPayload(msg, fields)
 	fields = append(fields, zap.String(messageIdentifierAlias, common.GetUUID()))
 	log.Warn(msg, fields...)
 }
@@ -137,6 +148,7 @@ func (i *Inline) Warn(reqCtx *RequestContext, values ...interface{}) {
 func (i *Inline) Fatal(reqCtx *RequestContext, values ...interface{}) {
 	msg, fields := getZapFieldsWithMsg(reqCtx, values...)
 	fields = append(fields, i.fields...)
+	msg, fields = maskLogPayload(msg, fields)
 	fields = append(fields, zap.String(messageIdentifierAlias, common.GetUUID()))
 	log.Fatal(msg, fields...)
 }

@@ -10,7 +10,6 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
-	"go.mongodb.org/mongo-driver/x/bsonx"
 )
 
 type MongoClient struct {
@@ -44,10 +43,10 @@ func SetUpMongoConnection() {
 
 func getMongodbInfo() {
 	mongoMetaData := MongoMetaData{}
-	if err := globalMongoClient.Database("test").RunCommand(ctx.TODO(), bson.D{{Key: "buildInfo", Value: bsonx.Int32(1)}}).Decode(&mongoMetaData); err != nil {
+	if err := globalMongoClient.Database("test").RunCommand(ctx.TODO(), bson.D{{Key: "buildInfo", Value: int32(1)}}).Decode(&mongoMetaData); err != nil {
 		log.Println("Error while fetch buildInfo with message ", err)
 	}
-	if err := globalMongoClient.Database("admin").RunCommand(ctx.TODO(), bsonx.Doc{{Key: "replSetGetStatus", Value: bsonx.Int32(1)}}).Decode(&mongoMetaData); err != nil {
+	if err := globalMongoClient.Database("admin").RunCommand(ctx.TODO(), bson.D{{Key: "replSetGetStatus", Value: int32(1)}}).Decode(&mongoMetaData); err != nil {
 		log.Println("Error while fetch replSetGetStatus with message ", err)
 	}
 	version, _ := strconv.ParseFloat(strings.Split(mongoMetaData.Version, ".")[0], 10)

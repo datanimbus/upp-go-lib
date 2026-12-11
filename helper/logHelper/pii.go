@@ -8,8 +8,8 @@ import (
 	"sort"
 	"strings"
 
-	"bitbucket.org/appveen/upp-go-lib/v2/helper/mongoHelper"
-	"bitbucket.org/appveen/upp-go-lib/v2/utils/common"
+	"github.com/datanimbus/upp-go-lib/v2/helper/mongoHelper"
+	"github.com/datanimbus/upp-go-lib/v2/utils/common"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.uber.org/zap/zapcore"
 )

@@ -1,4 +1,4 @@
-module bitbucket.org/appveen/upp-go-lib/v2
+module github.com/datanimbus/upp-go-lib/v2
 
 go 1.18
 
